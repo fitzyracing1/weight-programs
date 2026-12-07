@@ -27,7 +27,7 @@ METHODS = {
     "scales-only": (pcodec.MODE_SEED_NOSEARCH, (0,), 12),
     "mixed": (pcodec.MODE_MIXED, (8, 12, 16, 18), 12),
 }
-BLOCKS = sorted({int(round(2 ** (k / 2))) for k in range(8, 35)})  # 16 .. 131072, 27 sizes
+BLOCKS = sorted({int(round(2 ** (k / 2))) for k in range(4, 31)})  # 4 .. 32768
 
 
 def main():
@@ -56,9 +56,11 @@ def main():
             mode, pbs, sb = METHODS[mname]
             cache = {}
 
-            def bits_of(b, pb):
+            def bits_of(b, pb, s=0):
                 from weightprog.codec import _codebook_cached
                 _codebook_cached.cache_clear()
+                if sb > 0 and (2 ** sb) * b * 4 > 1.2e9:
+                    return None  # seed codebook too large for memory
                 if (b, pb) not in cache:
                     codes, _ = pipeline.compress(model, p, block=b, mode=mode, prog_bits=pb,
                                                  seed_bits=sb, grids=grids, layouts=layouts)
@@ -70,7 +72,9 @@ def main():
                 mid = pbs[len(pbs) // 2] if len(pbs) > 1 else pbs[0]
                 # nearest block at the middle program budget, then try every budget there
                 for b in BLOCKS:
-                    pilot[(tgt, b, mid)] = bits_of(b, mid)
+                    v = bits_of(b, mid)
+                    if v is not None:
+                        pilot[(tgt, b, mid)] = v
                 b0 = min(BLOCKS, key=lambda b: abs(pilot[(tgt, b, mid)] - tgt))
                 for pb in pbs:
                     pilot[(tgt, b0, pb)] = bits_of(b0, pb)
