@@ -27,12 +27,9 @@ import matplotlib.pyplot as plt  # noqa: E402
 methods = ["programs", "seeds-search", "scales-only", "mixed"]
 targets = [0.05, 0.3]
 units = list(range(8))
-fig, axes = plt.subplots(len(targets) * 2, len(units), figsize=(1.3 * len(units), 1.35 * len(targets) * 2))
-# layout: for each target, one row of fp32? simpler: rows = [fp32, programs, seeds, scales-only, mixed] per target -> too many
-plt.close(fig)
 rowspec = []
+rowspec.append((None, "fp32"))
 for t in targets:
-    rowspec.append((t, "fp32"))
     for m in methods:
         rowspec.append((t, m))
 fig, axes = plt.subplots(len(rowspec), len(units), figsize=(1.25 * len(units), 1.3 * len(rowspec)))
@@ -40,7 +37,7 @@ cache = {}
 for ri, (t, m) in enumerate(rowspec):
     if m == "fp32":
         W = p["W0"]
-        label = f"fp32\n(target {t})"
+        label = "fp32\n32 b/w"
     else:
         cand = [r for r in rows if r["method"] == m and float(r["target"]) == t and r["run_seed"] == "0"]
         if not cand:
