@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.npz
+*.gz
+data/
+.pytest_cache/
+*.egg-info/
+# resume log for the base-seed sweep; the CSV/JSON summaries are kept
+results/seed_sweep.jsonl
+# local candidate-bank / eval caches (rebuildable)
+cache/
