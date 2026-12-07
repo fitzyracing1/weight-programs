@@ -31,7 +31,7 @@ MAX_SEED_BITS = 20
 _BASE_SEED_BITS = 64
 
 
-@lru_cache(maxsize=8)
+@lru_cache(maxsize=2)
 def _codebook_cached(base_seed: int, stage: int, block: int, seed_bits: int):
     rng = np.random.Generator(np.random.PCG64([base_seed, stage, block]))
     cb = rng.standard_normal((2 ** seed_bits, block), dtype=np.float32)
